@@ -125,6 +125,14 @@ export class WebSocketManager {
     return true
   }
 
+  public send(data: string): boolean {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(data)
+      return true
+    }
+    return false
+  }
+
   public isConnected(): boolean {
     return this.ws !== null && this.ws.readyState === WebSocket.OPEN
   }

@@ -5,6 +5,7 @@ import homeStore from '@/features/stores/home'
 import settingsStore from '@/features/stores/settings'
 import webSocketStore from '@/features/stores/websocketStore'
 import { EmotionType } from '@/features/messages/messages'
+import { SpeakQueue } from '@/features/messages/speakQueue'
 
 ///取得したコメントをストックするリストの作成（receivedMessages）
 interface TmpMessage {
@@ -82,6 +83,12 @@ const useExternalLinkage = ({ handleReceiveTextFromWs }: Params) => {
 
     webSocketStore.getState().initializeWebSocket(t, handlers, connectWebsocket)
 
+    const sendTTSComplete = () => {
+      const ws = webSocketStore.getState().wsManager
+      ws?.send(JSON.stringify({ type: 'tts_complete' }))
+    }
+    SpeakQueue.onSpeakCompletion(sendTTSComplete)
+
     const reconnectInterval = setInterval(() => {
       const ss = settingsStore.getState()
       if (
@@ -101,6 +108,7 @@ const useExternalLinkage = ({ handleReceiveTextFromWs }: Params) => {
 
     return () => {
       clearInterval(reconnectInterval)
+      SpeakQueue.removeSpeakCompletionCallback(sendTTSComplete)
       webSocketStore.getState().disconnect()
     }
   }, [externalLinkageMode, t])
